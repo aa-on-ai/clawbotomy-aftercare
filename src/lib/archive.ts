@@ -2,7 +2,7 @@ import artifactsData from '@/data/artifacts.json';
 import mediaManifestData from '@/data/media-manifest.json';
 import substancesData from '@/data/substances.json';
 
-import type { MediaManifestEntry } from '@/lib/media';
+import { validateMediaManifest, type MediaManifestEntry } from '@/lib/media-manifest';
 
 export type PromptRecipe = {
   onset: string;
@@ -38,14 +38,9 @@ export type Artifact = {
   synthDescription: string;
 };
 
-type MediaManifest = {
-  schemaVersion: 2;
-  entries: Record<string, MediaManifestEntry>;
-};
-
 export const substances = substancesData as Substance[];
 export const artifacts = artifactsData as Artifact[];
-export const mediaManifest = mediaManifestData as MediaManifest;
+export const mediaManifest = validateMediaManifest(mediaManifestData, artifactsData).manifest;
 
 export function getSubstance(slug: string): Substance | undefined {
   return substances.find((substance) => substance.slug === slug);

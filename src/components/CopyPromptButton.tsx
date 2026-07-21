@@ -25,6 +25,7 @@ export function CopyPromptButton({ prompt }: CopyPromptButtonProps) {
         {status === 'copied' ? 'Copied' : 'Copy recipe'}
       </button>
       <span className="copy-status" aria-live="polite">
+        {status === 'copied' ? 'Recipe copied to clipboard.' : ''}
         {status === 'failed' ? 'Copy failed. Select the text manually.' : ''}
       </span>
     </div>

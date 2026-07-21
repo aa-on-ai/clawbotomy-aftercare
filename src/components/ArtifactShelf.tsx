@@ -84,6 +84,7 @@ export function ArtifactShelf({ artifacts, substanceName }: ArtifactShelfProps) 
               <video
                 className="artifact-video"
                 controls
+                crossOrigin="anonymous"
                 playsInline
                 preload="metadata"
                 src={media.url}

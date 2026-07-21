@@ -56,7 +56,7 @@ The validator requires the checked-in manifest to contain 67 complete video-capt
 
 Requirements:
 
-- Node.js 20 or newer
+- Node.js 22.6.0 or newer (required for native TypeScript stripping in release validators)
 - npm
 
 ```sh
@@ -69,7 +69,7 @@ Open `http://localhost:3000`.
 Run the full local release gate with:
 
 ```sh
-npm run verify
+NEXT_PUBLIC_SITE_URL=https://aftercare.clawbotomy.com npm run verify
 ```
 
 Individual gates are also available:
@@ -79,17 +79,17 @@ npm run validate:media
 npm test
 npm run lint
 npm run typecheck
-npm run build
+NEXT_PUBLIC_SITE_URL=https://aftercare.clawbotomy.com npm run build
 ```
 
 ## Deployment contract
 
 A valid deployment must satisfy all of the following:
 
-1. Use Node.js 20 or newer.
+1. Use Node.js 22.6.0 or newer.
 2. Install from the committed `package-lock.json` with `npm ci`.
-3. Set `NEXT_PUBLIC_SITE_URL` to the final absolute HTTPS origin before `npm run build`. This drives canonical metadata, `robots.txt`, and `sitemap.xml`. Local builds fall back to `http://localhost:3000`.
-4. Run `npm run verify` before release.
+3. Set `NEXT_PUBLIC_SITE_URL` to the final clean HTTPS origin before `npm run build`. Credentials, ports, paths beyond `/`, queries, and fragments are rejected. Development and tests may fall back to `http://localhost:3000`; production builds never do.
+4. Run `npm run verify` before release. Standard `npm run build` invokes `prebuild`, which fails closed on a missing or malformed site origin, malformed manifest, any placeholder, or an incomplete media receipt.
 5. Serve the generated Next.js standalone output or deploy the project through a Next.js-compatible platform.
 6. Preserve public access to the exact Blob URLs in `src/data/media-manifest.json`.
 7. Do not inject an upload token into the browser. Runtime playback is read-only.

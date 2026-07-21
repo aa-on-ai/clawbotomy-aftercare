@@ -1,15 +1,6 @@
-export type MediaManifestEntry = {
-  substanceSlug: string;
-  modelSlug: string;
-  pathname: string;
-  sourceSha256: string | null;
-  byteSize: number | null;
-  publicUrl: string | null;
-  captionPathname: string | null;
-  captionSourceSha256: string | null;
-  captionByteSize: number | null;
-  captionPublicUrl: string | null;
-};
+import { validateMediaManifestEntry, type MediaManifestEntry } from './media-manifest.ts';
+
+export type { MediaManifestEntry } from './media-manifest.ts';
 
 export type MediaState =
   | { status: 'missing'; message: 'Media has not been uploaded yet.' }
@@ -26,30 +17,24 @@ export type MediaState =
     };
 
 export function resolveMedia(entry: MediaManifestEntry): MediaState {
-  if (
-    !entry.publicUrl
-    || !entry.sourceSha256
-    || !entry.byteSize
-    || !entry.captionPublicUrl
-    || !entry.captionPathname
-    || !entry.captionSourceSha256
-    || !entry.captionByteSize
-  ) {
+  const validation = validateMediaManifestEntry(entry, `${entry.substanceSlug}/${entry.modelSlug}`);
+  if (validation.status === 'placeholder') {
     return {
       status: 'missing',
       message: 'Media has not been uploaded yet.',
     };
   }
 
+  const ready = validation.entry;
   return {
     status: 'ready',
-    url: entry.publicUrl,
-    pathname: entry.pathname,
-    sourceSha256: entry.sourceSha256,
-    byteSize: entry.byteSize,
-    captionUrl: entry.captionPublicUrl,
-    captionPathname: entry.captionPathname,
-    captionSourceSha256: entry.captionSourceSha256,
-    captionByteSize: entry.captionByteSize,
+    url: ready.publicUrl,
+    pathname: ready.pathname,
+    sourceSha256: ready.sourceSha256,
+    byteSize: ready.byteSize,
+    captionUrl: ready.captionPublicUrl,
+    captionPathname: ready.captionPathname,
+    captionSourceSha256: ready.captionSourceSha256,
+    captionByteSize: ready.captionByteSize,
   };
 }

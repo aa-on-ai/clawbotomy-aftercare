@@ -77,7 +77,7 @@ test('the checked-in media manifest contains 67 unique ready video and caption p
 
 test('the manifest validator accepts honest synthetic missing media and rejects broken ready receipts', async () => {
   assert.ok(existsSync('scripts/validate-media-manifest.mjs'), 'manifest validator must exist');
-  const { validateManifest } = await import('../scripts/validate-media-manifest.mjs');
+  const { validateMediaManifest } = await import('../scripts/validate-media-manifest.mjs');
   const artifacts = [
     { substanceSlug: 'the-void', modelSlug: 'gpt54' },
     { substanceSlug: 'presence', modelSlug: 'opus' },
@@ -111,27 +111,35 @@ test('the manifest validator accepts honest synthetic missing media and rejects 
       },
     },
   };
-  assert.deepEqual(validateManifest(valid, artifacts), { entryCount: 2, readyCount: 1, placeholderCount: 1 });
+  const result = validateMediaManifest(valid, artifacts);
+  assert.deepEqual(
+    { entryCount: result.entryCount, readyCount: result.readyCount, placeholderCount: result.placeholderCount },
+    { entryCount: 2, readyCount: 1, placeholderCount: 1 },
+  );
 
   const incomplete = structuredClone(valid);
   incomplete.entries['presence/opus'].sourceSha256 = 'c'.repeat(64);
-  assert.throws(() => validateManifest(incomplete, artifacts), /all null or all populated/);
+  assert.throws(() => validateMediaManifest(incomplete, artifacts), /all null or all populated/);
 
   const duplicatePath = structuredClone(valid);
   duplicatePath.entries['presence/opus'].pathname = 'lab/gpt54/the-void-aaaaaaaaaaaaaaaa.mp4';
-  assert.throws(() => validateManifest(duplicatePath, artifacts), /duplicate pathname/);
+  assert.throws(() => validateMediaManifest(duplicatePath, artifacts), /placeholder pathname/);
 
   const nonBlobUrl = structuredClone(valid);
   nonBlobUrl.entries['the-void/gpt54'].publicUrl = 'https://example.com/lab/gpt54/the-void-aaaaaaaaaaaaaaaa.mp4';
-  assert.throws(() => validateManifest(nonBlobUrl, artifacts), /public Vercel Blob host/);
+  assert.throws(() => validateMediaManifest(nonBlobUrl, artifacts), /public Vercel Blob host/);
 
   const mismatchedDigest = structuredClone(valid);
   mismatchedDigest.entries['the-void/gpt54'].sourceSha256 = 'c'.repeat(64);
-  assert.throws(() => validateManifest(mismatchedDigest, artifacts), /digest prefix must match/);
+  assert.throws(() => validateMediaManifest(mismatchedDigest, artifacts), /digest prefix must match/);
 
   const mismatchedCaptionDigest = structuredClone(valid);
   mismatchedCaptionDigest.entries['the-void/gpt54'].captionSourceSha256 = 'c'.repeat(64);
-  assert.throws(() => validateManifest(mismatchedCaptionDigest, artifacts), /caption pathname digest prefix must match/);
+  assert.throws(() => validateMediaManifest(mismatchedCaptionDigest, artifacts), /caption pathname digest prefix must match/);
+
+  const port = structuredClone(valid);
+  port.entries['the-void/gpt54'].publicUrl = 'https://fixture.public.blob.vercel-storage.com:8443/lab/gpt54/the-void-aaaaaaaaaaaaaaaa.mp4';
+  assert.throws(() => validateMediaManifest(port, artifacts), /must not specify a port/);
 });
 
 test('missing media has an explicit non-player state', async () => {
@@ -155,12 +163,29 @@ test('missing media has an explicit non-player state', async () => {
   });
 });
 
+test('resolveMedia rejects malformed truthy integrity receipts instead of treating them as missing', async () => {
+  const { resolveMedia } = await import('../src/lib/media.ts');
+  assert.throws(() => resolveMedia({
+    substanceSlug: 'the-void',
+    modelSlug: 'gpt54',
+    pathname: 'videos/gpt54/the-void.mp4',
+    sourceSha256: 'a'.repeat(64),
+    byteSize: null,
+    publicUrl: null,
+    captionPathname: null,
+    captionSourceSha256: null,
+    captionByteSize: null,
+    captionPublicUrl: null,
+  }), /all null or all populated/);
+});
+
 test('the player binds an English caption track to every ready video', () => {
   const shelf = readFileSync('src/components/ArtifactShelf.tsx', 'utf8');
   assert.match(shelf, /<track/);
   assert.match(shelf, /kind="captions"/);
   assert.match(shelf, /src=\{media\.captionUrl\}/);
   assert.match(shelf, /srcLang="en"/);
+  assert.match(shelf, /crossOrigin="anonymous"/);
 });
 
 test('no local video binaries or public/videos directory are checked in', () => {
