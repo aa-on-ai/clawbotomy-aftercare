@@ -14,6 +14,12 @@ The public framing is intentionally narrow: this is a playful archive, not evide
 
 There is no Sonnet artifact for `consensus-break`. The archive renders the three recovered artifacts and names the gap instead of synthesizing a replacement.
 
+## Source provenance
+
+The archive was recovered from the original [Clawbotomy repository](https://github.com/aa-on-ai/clawbotomy) at commit `252c9e5`. The complete pre-cleanup source, including the retired Lab implementation and original media files, remains preserved under the immutable archive tag [`archive/pre-focus-cleanup-2026-07-21`](https://github.com/aa-on-ai/clawbotomy/tree/archive/pre-focus-cleanup-2026-07-21).
+
+The checked-in JSON is the public archive projection of that source. Video and caption bytes were migrated separately to content-addressed Blob objects, then bound back to each artifact through the integrity receipts below. No synthetic replacement was added for missing source material.
+
 ## Blob boundary
 
 Video binaries and generated caption tracks are not stored in this repository and must not be added under `public/` or any other tracked path. Playback crosses a single explicit boundary:
