@@ -14,6 +14,7 @@ test('release site origins must be clean HTTPS origins', () => {
   for (const invalid of [
     'http://aftercare.clawbotomy.com',
     'https://user:pass@aftercare.clawbotomy.com',
+    'https://aftercare.clawbotomy.com:443',
     'https://aftercare.clawbotomy.com:8443',
     'https://aftercare.clawbotomy.com/archive',
     'https://aftercare.clawbotomy.com/?preview=1',
